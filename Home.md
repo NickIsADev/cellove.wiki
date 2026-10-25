@@ -1,4 +1,4 @@
-CelLove is a cell machine puzzle sandbox. These pages cover everything you need to extend it: new cells, tools, menus, and changes to the engine itself.
+CelLove is a sandbox game based on Cell Machine by Sam Hogan. These pages cover everything you need to extend/mod it: new cells, tools, menus, and changes to the engine itself.
 
 ## Where to start
 
