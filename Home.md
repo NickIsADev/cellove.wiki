@@ -1,20 +1,25 @@
-CelLove is a cell machine puzzle sandbox. This wiki documents modding the game.
+CelLove is a cell machine puzzle sandbox. These pages cover modding.
 
-A mod is a folder of Lua files. Mods can add cells, categories, editor tools, markers, scenes, menu buttons, options and contraption codecs, and can patch the engine itself. The bundled `mods/bluetooth` mod is a complete working example.
+> [!TIP]
+> `mods/bluetooth` is a complete working example.
 
 ## Tutorials
 
-- [Getting Started](Getting-Started)
-- [Creating Cells](Creating-Cells)
+| Page | Description |
+| --- | --- |
+| [Getting Started](Getting-Started) | Folder layout, `mod.lua`, `main.lua`, textures |
+| [Creating Cells](Creating-Cells) | Cell classes, categories, properties |
 
 ## Topics
 
-- [Events](Events)
-- [Patching](Patching)
+| Page | Description |
+| --- | --- |
+| [Events](Events) | Hook into the game |
+| [Patching](Patching) | Change constants and engine modules |
 
 ## API
 
-- [API Reference](API-Reference)
-- [BaseCell](BaseCell)
-
-The API Reference is generated from the doc comments in `src/engine/modding/API.lua`.
+| Page | Description |
+| --- | --- |
+| [API Reference](API-Reference) | The `api` object, generated from `API.lua` |
+| [BaseCell](BaseCell) | Fields and methods every cell inherits |

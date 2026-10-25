@@ -1,4 +1,4 @@
-Mods can change constants and engine modules. Modules are addressed by their require path, such as `src/engine/simulation/Simulator`, and constants by a dotted path, such as `background.logo`.
+Modules are addressed by require path, like `src/engine/simulation/Simulator`. Constants are addressed by dotted path, like `background.logo`.
 
 ## Constants
 
@@ -14,11 +14,11 @@ api.merge("background.logo", { textures = { "mymod/thing" } })
 
 ### `api.patch(path, patch)`
 
-Calls `patch(module)` when the module first loads, or immediately if it has already loaded. The module should be changed in place.
+Calls `patch(module)` when the module loads, or at once if it already has. Change the module in place.
 
 ### `api.wrap(path, method, wrapper)`
 
-Replaces a method with `wrapper(original, ...)`, where `original` is the function being replaced.
+Replaces a method with `wrapper(original, ...)`.
 
 ```lua
 api.wrap("src/engine/simulation/Simulator", "push", function(original, self, ...)
@@ -29,12 +29,16 @@ end)
 
 ### `api.replace(path, replacement)`
 
-Swaps a module for another value. This only works before the module has loaded. A module that has already loaded can only be patched in place, and returning a different value from `api.patch` for one is an error.
+Swaps a module for another value.
+
+> [!IMPORTANT]
+> `api.replace` only works before the module loads. A loaded module can only be patched in place.
 
 ## Conflicts
 
-The first mod to change a constant, patch a module, wrap a method or claim a hotkey owns it. If another mod changes the same thing, both mods get a conflict warning in the Mods scene. They still load, and the result depends on load order.
+> [!WARNING]
+> The first mod to change a constant, patch a module, wrap a method or claim a hotkey owns it. If another mod changes the same thing, both get a conflict warning in the Mods scene. Both still load, and load order decides the result.
 
 ## Reloading
 
-Changing the active mods reloads the game's modules and runs every `main.lua` again. Everything should be registered from `main.lua`, since state does not persist across a reload.
+Changing the active mods reloads the game's modules and runs every `main.lua` again. Register everything from `main.lua`, since nothing persists across a reload.

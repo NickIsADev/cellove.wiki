@@ -1,18 +1,14 @@
-Mods live in the `mods` folder. A mod is a folder containing a `mod.lua` and usually a `main.lua`. A `.zip` of the folder can also be installed from the Mods scene.
+A mod is a folder in `mods/`, or a `.zip` of one installed from the Mods scene.
 
 ```
 mods/mymod/
-  mod.lua
-  main.lua
-  icon.png
-  cells/
+├─ mod.lua      required
+├─ main.lua     runs when the mod loads
+├─ icon.png
+└─ cells/       one .lua file per cell
 ```
 
-Folder names cannot contain dots.
-
 ## mod.lua
-
-Returns a table that describes the mod.
 
 ```lua
 return {
@@ -29,14 +25,17 @@ return {
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `id` | `string` | Required. Lowercase letters, digits and underscores. `cellove` is reserved. |
+| `id` | `string` | Required. Lowercase letters, digits and `_`. `cellove` is reserved. |
 | `name` | `string` | Display name. |
 | `description` | `string` | Shown in the Mods scene. |
 | `author` | `string` | Shown in the Mods scene. |
 | `version` | `string` | Shown in the Mods scene. |
-| `texturepack` | `string` | Name of a pack in `texturepacks` to link to the mod. |
-| `icon` | `string` | Image path, relative to the mod folder. |
-| `dependencies` | `table` | Ids of mods that must load first. If one is missing or failed to load, this mod fails as well. |
+| `texturepack` | `string` | Pack in `texturepacks/` linked to the mod. |
+| `icon` | `string` | Image path inside the mod folder. |
+| `dependencies` | `table` | Mod ids that load first. The mod fails if one is missing or failed. |
+
+> [!NOTE]
+> Folder names cannot contain dots.
 
 ## main.lua
 
@@ -45,27 +44,29 @@ Returns a function that receives the [api](API-Reference) object.
 ```lua
 return function(api)
     api.categories.add({
-        id = "mymod",
-        title = "My Mod",
+        id = "machines",
+        title = "Machines",
         icon = "mymod/thing"
     })
 end
 ```
 
-Ids passed to the api are prefixed with the mod id. The category above is registered as `mymod:mymod`, and a cell named `thing` is registered as `mymod:thing`.
+> [!NOTE]
+> Ids are prefixed with the mod id. `machines` is registered as `mymod:machines`, and a cell named `thing` as `mymod:thing`.
 
 ## Loading
 
-Mods are enabled by dragging them into the Active list in the Mods scene, and they load in the order of that list. A mod that errors is skipped and listed as failed, along with the file and line of the error.
+Mods load in the order of the Active list in the Mods scene. A mod that errors is skipped and shown as failed, with the file and line.
 
-When two mods change the same constant, module or hotkey, both get a conflict warning. See [Patching](Patching).
+> [!WARNING]
+> If two mods change the same constant, module or hotkey, both get a conflict warning. See [Patching](Patching#conflicts).
 
 ## Textures
 
-Textures are loaded from texture packs, not from the mod folder. The cell `mymod:thing` uses the texture `mymod/thing`, which is looked up in the active packs at:
+Textures come from texture packs, not the mod folder. The cell `mymod:thing` uses:
 
 ```
 texturepacks/<pack>/cells/mymod/thing.png
 ```
 
-Markers use a `markers` folder instead of `cells`. `texturepacks/bluetooth` is a working example.
+Markers use a `markers` folder instead of `cells`.
