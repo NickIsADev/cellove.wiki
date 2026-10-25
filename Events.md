@@ -1,4 +1,6 @@
-Listen with `api.on(name, callback)` and stop with `api.off(name, callback)`. If a listener errors, the error is printed and the other listeners still run.
+## Listening
+
+Events are listened to with `api.on(name, callback)` and removed with `api.off(name, callback)`. If a listener errors, the error is printed to the console and the remaining listeners still run.
 
 ```lua
 return function(api)
@@ -12,18 +14,18 @@ end
 
 | Event | Arguments | Fired when |
 | --- | --- | --- |
-| `game:ready` | `context` | the game has finished loading |
-| `game:update` | `dt` | every frame, before drawing |
-| `game:draw` | | every frame, after update |
-| `scene:enter` | `name, data` | a scene is entered |
-| `simulator:tick` | `simulator` | the simulation finished a tick |
-| `editor:commit` | `editor` | an edit is committed in the editor |
-| `contraption:imported` | `data` | a contraption is imported |
-| `puzzle:solved` | `info` | a puzzle is solved |
+| `game:ready` | `context` | The game has finished loading. |
+| `game:update` | `dt` | Every frame, before drawing. |
+| `game:draw` | | Every frame, after update. |
+| `scene:enter` | `name, data` | A scene is entered. |
+| `simulator:tick` | `simulator` | The simulation has finished a tick. |
+| `editor:commit` | `editor` | An edit is committed in the editor. |
+| `contraption:imported` | `data` | A contraption is imported. |
+| `puzzle:solved` | `info` | A puzzle is solved. |
 
-## Your own events
+## Custom events
 
-`api.emit(name, ...)` fires `<modId>:<name>`, so other mods can listen for it.
+`api.emit(name, ...)` fires the event `<modId>:<name>`, which other mods can listen to.
 
 ```lua
 -- in mymod
@@ -33,4 +35,4 @@ api.emit("powered", cell)
 api.on("mymod:powered", function(cell) end)
 ```
 
-To share functions or data directly, put them in `api.exports`. Other mods get them with `api.mods.get("mymod")`, and `api.mods.has("mymod")` tells them whether it loaded without errors.
+Functions and data can also be shared directly through `api.exports`. Another mod reads them with `api.mods.get("mymod")`, and `api.mods.has("mymod")` checks that the mod loaded without errors.

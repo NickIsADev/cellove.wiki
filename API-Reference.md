@@ -35,7 +35,7 @@ Runs patch(module) when the module first loads, or at once if it already has.
 | Parameter | Type |
 | --- | --- |
 | `path` | `string` |
-| `patch` | `fun(module: table)` |
+| `patch` | `function(module: table)` |
 
 ### `api.replace(path, replacement)`
 
@@ -54,7 +54,7 @@ Wraps a method; wrapper receives the original function first.
 | --- | --- |
 | `path` | `string` |
 | `method` | `string` |
-| `wrapper` | `fun(original: function, ...): ...` |
+| `wrapper` | `function(original: function, ...): ...` |
 
 ### `api.require(path)`
 
@@ -270,7 +270,7 @@ Adds a row to the options scene.
 | `default?` | `any` |  |
 | `min?` | `number` |  |
 | `max?` | `number` |  |
-| `format?` | `fun(value: any): string` |  |
+| `format?` | `function(value: any): string` |  |
 | `deferred?` | `boolean` | applies on restart instead of live |
 
 <!-- api:end -->

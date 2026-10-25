@@ -1,4 +1,4 @@
-Every `.lua` file under your mod's `cells` folder is registered as a cell. Subfolders are scanned too, except ones named `abstract`, which are meant for base classes. You can also register a class from code with `api.cells.add`.
+Every `.lua` file in a mod's `cells` folder is registered as a cell. Subfolders are included, except folders named `abstract`, which are meant for base classes. A class can also be registered from code with `api.cells.add`.
 
 ```lua
 local BaseCell = require("content/cells/abstract/BaseCell")
@@ -18,19 +18,15 @@ end
 return Spinner
 ```
 
-This registers `mymod:spinner`.
+This registers the cell `mymod:spinner`. The class fields and methods that can be used are listed on the [BaseCell](BaseCell) page.
 
-## Fields
+## Categories
 
-`name` is required and has to be set on the class itself, not inherited. It can use lowercase letters, digits and underscores.
-
-`categories` needs at least one entry. Built-in ids like `"movers"` work as they are. A category from your own mod is written without the prefix, and has to exist from `api.categories.add`.
-
-`title` and `description` are shown in the library. `properties` is covered below. `subtick` is a list of the subticks that `update` runs on.
+`categories` needs at least one entry. Built-in ids such as `"movers"` are used as they are. A category added by your own mod is written without the prefix, and must have been added with `api.categories.add`.
 
 ## Properties
 
-Properties appear in the property panel and are saved with contraptions. The type of `default` decides the kind.
+Properties are shown in the property panel and saved with contraptions. The type of `default` decides what kind of property it is.
 
 ```lua
 properties = {
@@ -40,36 +36,17 @@ properties = {
 }
 ```
 
-Numbers need `min` and `max`, with `min` at least 0 and `default` between them. Booleans need nothing extra. Strings need a `limit` for their maximum length.
+| Type of `default` | Input | Requirements |
+| --- | --- | --- |
+| `number` | Stepper | `min` and `max` are required. `min` must be at least 0 and `default` must be between them. |
+| `boolean` | Toggle | None. |
+| `string` | Text field | `limit` (maximum length) is required. |
 
-At runtime they're on `self.props`, for example `self.props.range`.
+Values are available on `self.props`, for example `self.props.range`.
 
-## Methods
+## Inheriting from other cells
 
-These come from `BaseCell` and are all optional to override.
-
-- `update(subtick, direction)` runs every tick on the cell's subticks
-- `pushable(dx, dy)` whether the cell can be pushed
-- `eats(dx, dy)` whether cells moving into this one are deleted
-- `absorb(cell, dx, dy)` called when this cell eats another
-- `generatable()` whether generators can copy it
-- `force(dx, dy, action)` the force it applies to a push or pull
-- `divert(dx, dy, reverse)` called by divergers
-- `draw(renderer, x, y, angle, scale, offset)` custom drawing, call `BaseCell.draw` to keep the default sprite
-
-And these are for calling from your own methods.
-
-- `push`, `pull` and `nudge` move the cell
-- `generate(direction, options)` copies the cell behind it
-- `rotate(amount)` turns it in quarter turns
-- `rotateNeighbors(amount, predicate)` turns the cells around it
-- `neighbors(distance, callback)` visits the adjacent cells
-- `surrounding(distance, callback)` visits every cell in range
-- `kill(exploded)` destroys it
-
-## Inheriting
-
-Inherit from a built-in cell instead of `BaseCell` to reuse what it does. The bluetooth Receiver builds on the Generator:
+A cell can inherit from any other cell instead of `BaseCell`. The bluetooth Receiver inherits from the Generator:
 
 ```lua
 local Generator = require("content/cells/generators/Generator")
@@ -78,9 +55,9 @@ local Receiver = setmetatable({ ... }, { __index = Generator })
 Receiver.__index = Receiver
 ```
 
-## Talking to other cells
+## Interacting with other cells
 
-Cells are plain tables, so check for a method before calling it. This is how the bluetooth Transmitter signals every Receiver in range:
+Cells are plain tables, so a method should be checked for before it is called. The bluetooth Transmitter signals every Receiver in range this way:
 
 ```lua
 self:surrounding(self.props.range, function(cell)

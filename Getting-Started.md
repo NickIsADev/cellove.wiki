@@ -1,4 +1,4 @@
-Mods live in the `mods` folder. A mod is a folder with a `mod.lua` and, usually, a `main.lua`. A `.zip` of the folder can be installed from the Mods scene.
+Mods live in the `mods` folder. A mod is a folder containing a `mod.lua` and usually a `main.lua`. A `.zip` of the folder can also be installed from the Mods scene.
 
 ```
 mods/mymod/
@@ -8,11 +8,11 @@ mods/mymod/
   cells/
 ```
 
-The folder name can't contain dots.
+Folder names cannot contain dots.
 
 ## mod.lua
 
-Returns a table describing the mod.
+Returns a table that describes the mod.
 
 ```lua
 return {
@@ -27,9 +27,16 @@ return {
 }
 ```
 
-`id` is the only required field. It can use lowercase letters, digits and underscores, and `cellove` is reserved. `name`, `description`, `author` and `version` are shown in the Mods scene. `texturepack` links a pack from `texturepacks/` to the mod. `icon` is an image path relative to the mod folder.
-
-`dependencies` lists mod ids that have to load first. If one is missing or failed to load, the mod fails too.
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Required. Lowercase letters, digits and underscores. `cellove` is reserved. |
+| `name` | `string` | Display name. |
+| `description` | `string` | Shown in the Mods scene. |
+| `author` | `string` | Shown in the Mods scene. |
+| `version` | `string` | Shown in the Mods scene. |
+| `texturepack` | `string` | Name of a pack in `texturepacks` to link to the mod. |
+| `icon` | `string` | Image path, relative to the mod folder. |
+| `dependencies` | `table` | Ids of mods that must load first. If one is missing or failed to load, this mod fails as well. |
 
 ## main.lua
 
@@ -45,17 +52,17 @@ return function(api)
 end
 ```
 
-Everything you register gets your mod id as a prefix. The category above is `mymod:mymod`, and a cell named `thing` is `mymod:thing`.
+Ids passed to the api are prefixed with the mod id. The category above is registered as `mymod:mymod`, and a cell named `thing` is registered as `mymod:thing`.
 
 ## Loading
 
-Mods are enabled by dragging them into the Active list in the Mods scene, and they load in that order. A mod that errors is skipped and shown as failed, with the file and line of the error.
+Mods are enabled by dragging them into the Active list in the Mods scene, and they load in the order of that list. A mod that errors is skipped and listed as failed, along with the file and line of the error.
 
-If two mods touch the same constant, module or hotkey, both get a conflict warning. See [Patching](Patching).
+When two mods change the same constant, module or hotkey, both get a conflict warning. See [Patching](Patching).
 
 ## Textures
 
-Textures come from texture packs, not from the mod folder. The cell `mymod:thing` uses the texture `mymod/thing`, which is looked up in each active pack at:
+Textures are loaded from texture packs, not from the mod folder. The cell `mymod:thing` uses the texture `mymod/thing`, which is looked up in the active packs at:
 
 ```
 texturepacks/<pack>/cells/mymod/thing.png
