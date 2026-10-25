@@ -1,6 +1,4 @@
-# Patching
-
-Mods can change constants and engine modules. Modules are addressed by their require path, e.g. `src/engine/simulation/Simulator`, and constants by a dotted path, e.g. `background.logo`.
+Mods can change constants and engine modules. Modules are addressed by their require path, like `src/engine/simulation/Simulator`, and constants by a dotted path, like `background.logo`.
 
 ## Constants
 
@@ -12,27 +10,23 @@ api.merge("background.logo", { textures = { "mymod/thing" } })
 
 ## Modules
 
-| Function | Use |
-| --- | --- |
-| `api.patch(path, fn)` | Runs `fn(module)` when the module first loads, or immediately if it already has. Modify the module in place. |
-| `api.wrap(path, method, wrapper)` | Replaces a method with `wrapper(original, ...)`. |
-| `api.replace(path, value)` | Swaps a module for another value. The module must not have loaded yet. |
+`api.patch(path, fn)` runs `fn(module)` when the module first loads, or right away if it already has. Change the module in place.
+
+`api.wrap(path, method, wrapper)` replaces a method with `wrapper(original, ...)`.
 
 ```lua
 api.wrap("src/engine/simulation/Simulator", "push", function(original, self, ...)
-    -- before
     local result = original(self, ...)
-    -- after
     return result
 end)
 ```
 
-Patching an already loaded module only works in place. Returning a different value from `api.patch` for a loaded module errors.
+`api.replace(path, value)` swaps a module for another value. This only works before the module has loaded. A module that's already loaded can only be patched in place, and returning a different value from `api.patch` for one is an error.
 
 ## Conflicts
 
-Every patch, wrap, replace, merged constant and hotkey is claimed by the first mod that touches it. If a second mod touches the same thing, both mods get a conflict warning in the Mods scene. The mods still load, but the result depends on load order, so avoid overlapping.
+The first mod to touch a constant, patched module, wrapped method or hotkey claims it. If another mod touches the same thing, both get a conflict warning in the Mods scene. They still load, but the result depends on load order.
 
 ## Reloading
 
-Changing the active mods in the Mods scene reloads the game's modules, and every mod's `main.lua` runs again. Register everything from `main.lua` and don't rely on state surviving a reload.
+Changing the active mods reloads the game's modules and runs every `main.lua` again. Register everything from `main.lua` and don't expect state to survive a reload.
