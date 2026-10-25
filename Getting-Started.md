@@ -95,4 +95,3 @@ Mods load in the order of the Active list in the mod selection menu. A mod that 
 
 - [Creating Cells](Creating-Cells) to add your first cell
 - [Events](Events) to react to the game
-- `mods/bluetooth` for a complete example

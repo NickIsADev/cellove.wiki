@@ -1,8 +1,5 @@
 CelLove is a cell machine puzzle sandbox. These pages cover everything you need to extend it: new cells, tools, menus, and changes to the engine itself.
 
-> [!TIP]
-> `mods/bluetooth` is a complete working example. Read it next to these pages.
-
 ## Where to start
 
 New to modding? Read these in order:
@@ -42,7 +39,7 @@ return function(api)
     api.categories.add({
         id = "machines",
         title = "Machines",
-        icon = "mymod/spinner"
+        icon = "mymod/eraser"
     })
 
     api.on("puzzle:solved", function()

@@ -11,28 +11,30 @@ Every `.lua` file in a mod's `cells` folder is registered as a cell. Folders nam
 
 ## A minimal cell
 
-`mods/mymod/cells/Spinner.lua`
+`mods/mymod/cells/Eraser.lua`
 
 ```lua
 local BaseCell = require("content/cells/abstract/BaseCell")
 
-local Spinner = setmetatable({
-    name = "spinner",
-    title = "Spinner",
-    description = "Rotates the cells around it.",
+local Eraser = setmetatable({
+    name = "eraser",
+    title = "Eraser",
+    description = "Deletes the cells around it every tick.",
     categories = { "machines" },
     subtick = { 1 }
 }, { __index = BaseCell })
-Spinner.__index = Spinner
+Eraser.__index = Eraser
 
-function Spinner:update()
-    self:rotateNeighbors(1)
+function Eraser:update()
+    self:neighbors(1, function(cell)
+        if cell then cell:kill() end
+    end)
 end
 
-return Spinner
+return Eraser
 ```
 
-This registers `mymod:spinner`. It updates in subtick `1` and rotates the four cells around it a quarter turn clockwise.
+This registers `mymod:eraser`. It updates in subtick `1` and removes whatever is on the four tiles around it.
 
 > [!TIP]
 > Everything a cell can define is listed on the [BaseCell](BaseCell) page.
@@ -45,7 +47,7 @@ This registers `mymod:spinner`. It updates in subtick `1` and rotates the four c
 | --- | --- |
 | `"movers"` | built-in category |
 | `"machines"` | `mymod:machines`, added by this mod with `api.categories.add` |
-| `"bluetooth:bluetooth"` | another mod's category, by full ID |
+| `"othermod:machines"` | another mod's category, by full ID |
 
 > [!IMPORTANT]
 > A category that does not exist is an error, and the mod fails to load.
@@ -71,7 +73,7 @@ properties = {
 Read values from `self.props`:
 
 ```lua
-function Spinner:update()
+function Eraser:update()
     if self.props.loud then print(self.props.label) end
 end
 ```
@@ -122,21 +124,31 @@ end
 
 ## Inheriting
 
-A cell can inherit from any cell. The bluetooth Receiver inherits from the Generator and only overrides what it needs.
+A cell can inherit from any cell, including built-in ones. This one is a Mover that counts its updates and shows the number on its sprite.
 
 ```lua
-local Generator = require("content/cells/generators/Generator")
+local Mover = require("content/cells/movers/Mover")
 
-local Receiver = setmetatable({ ... }, { __index = Generator })
-Receiver.__index = Receiver
+local Counter = setmetatable({
+    name = "counter",
+    title = "Counter",
+    description = "A mover that shows how many times it has updated.",
+    categories = { "movers" }
+}, { __index = Mover })
+Counter.__index = Counter
 
-function Receiver:draw(renderer, ...)
-    Generator.draw(self, renderer, ...)
-    renderer:drawTag(self.props.channel, ...)
+function Counter:update()
+    Mover.update(self)
+    self.ticks = (self.ticks or 0) + 1
+end
+
+function Counter:draw(renderer, ...)
+    Mover.draw(self, renderer, ...)
+    renderer:drawTag(self.ticks or 0, ...)
 end
 ```
 
-Call the parent's method directly, like `Generator.draw` above, to keep its behavior and add to it.
+Call the parent's method directly, like `Mover.update` above, to keep its behavior and add to it. Everything you don't override, like `subtick` and `drive`, comes from the parent.
 
 ## Talking to other cells
 
@@ -144,7 +156,7 @@ Cells are plain tables. Check that a method exists before calling it.
 
 ```lua
 self:surrounding(self.props.range, function(cell)
-    if cell and cell.receive then cell:receive(self.props.channel) end
+    if cell and cell.wake then cell:wake() end
 end)
 ```
 

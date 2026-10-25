@@ -207,8 +207,8 @@ True if the mod is loaded without errors.
 **Returns** `boolean`
 
 ```lua
-if api.mods.has("bluetooth") then
-    print("bluetooth is loaded")
+if api.mods.has("othermod") then
+    print("othermod is loaded")
 end
 ```
 
@@ -282,7 +282,7 @@ Registers a cell class defined in code instead of the cells folder.
 | `class` | `table` | cell class built from BaseCell |
 
 ```lua
-api.cells.add(api.require("Spinner"))
+api.cells.add(api.require("Eraser"))
 ```
 
 ## `api.markers`

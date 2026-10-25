@@ -84,8 +84,10 @@ Runs during the cell's `subtick`s. Directional cells run once per output, with t
 | `direction` | `number` | direction of the current output |
 
 ```lua
-function Spinner:update(subtick, direction)
-    self:rotateNeighbors(1)
+function Eraser:update(subtick, direction)
+    self:neighbors(1, function(cell)
+        if cell then cell:kill() end
+    end)
 end
 ```
 
@@ -204,9 +206,9 @@ Draws the cell. Call `BaseCell.draw` to keep the default sprite.
 | `offset` | `number` | draw offset |
 
 ```lua
-function Transmitter:draw(renderer, ...)
+function Counter:draw(renderer, ...)
     BaseCell.draw(self, renderer, ...)
-    renderer:drawTag(self.props.channel, ...)
+    renderer:drawTag(self.ticks or 0, ...)
 end
 ```
 
@@ -291,7 +293,7 @@ Copies the cell behind this one into the tile in front, pushing out what is ther
 **Returns** `boolean`
 
 ```lua
-function Receiver:update(_, direction)
+function Copier:update(_, direction)
     self:generate(direction)
 end
 ```
@@ -351,8 +353,9 @@ Same as `neighbors`, but covers the full square around the cell, diagonals inclu
 | `callback` | `function` | called for every tile, including empty ones |
 
 ```lua
-self:surrounding(self.props.range, function(cell)
-    if cell and cell.receive then cell:receive(self.props.channel) end
+-- go away if anything hostile is nearby
+self:surrounding(1, function(cell)
+    if cell and cell.hostile then self:kill() end
 end)
 ```
 
