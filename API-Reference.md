@@ -302,8 +302,7 @@ Adds an editor marker button.
 ```lua
 api.markers.add({
     id = "flag",
-    title = "Flag",
-    rotates = true
+    title = "Flag"
 })
 ```
 
@@ -455,7 +454,6 @@ Tables passed to the `add` functions. A trailing `?` marks an optional field.
 | `id` | `string` | unique within the mod, gets the mod prefix |
 | `title` | `string` | name shown on the button |
 | `description?` | `string` | tooltip, generated from the title by default |
-| `rotates?` | `boolean` | whether the marker can be rotated |
 
 ### `ModTool`
 
