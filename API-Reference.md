@@ -32,6 +32,7 @@ end
 | function | description |
 | --- | --- |
 | [`api.merge`](#apimergepath-values) | deep-merges values into a constants path such as `background.logo` |
+| [`api.overwrite`](#apioverwritepath-values) | replaces a constants table, like the splash list at `menu.splash.list` |
 | [`api.patch`](#apipatchpath-patch) | runs patch(module) when the module first loads, or at once if it already has |
 | [`api.replace`](#apireplacepath-replacement) | swaps a module that has not loaded yet for another value |
 | [`api.wrap`](#apiwrappath-method-wrapper) | wraps a method; wrapper receives the original function first |
@@ -49,6 +50,19 @@ Deep-merges values into a constants path such as `background.logo`.
 
 ```lua
 api.merge("background.logo", { textures = { "mymod/thing" } })
+```
+
+### `api.overwrite(path, values)`
+
+Replaces a constants table, like the splash list at `menu.splash.list`. Unlike `api.merge`, entries missing from values are removed.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `path` | `string` | dotted path into the constants |
+| `values` | `table` | the new contents of the table |
+
+```lua
+api.overwrite("menu.splash.list", { "hello!", "goodbye!" })
 ```
 
 ### `api.patch(path, patch)`
