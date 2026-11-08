@@ -460,6 +460,7 @@ Tables passed to the `add` functions. A trailing `?` marks an optional field.
 | `id` | `string` | unique within the mod, gets the mod prefix |
 | `title` | `string` | name shown in the cell library |
 | `icon` | `string` | texture shown for the category |
+| `parent?` | `string` | full ID of the category it is listed under |
 
 ### `ModMarker`
 
