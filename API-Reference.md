@@ -9,7 +9,7 @@ end
 ```
 
 > [!NOTE]
-> IDs you pass to the `add` functions are prefixed with your mod ID. See [Getting Started](Getting-Started#mainlua).
+> IDs you pass to the `add` functions are prefixed with your mod ID, while `remove` takes full IDs. See [Getting Started](Getting-Started#mainlua) and [when there is a function for it](Patching#when-there-is-a-function-for-it).
 
 <!-- api:start -->
 ## Contents
@@ -20,6 +20,10 @@ end
 - [`api.codecs`](#apicodecs)
 - [`api.categories`](#apicategories)
 - [`api.cells`](#apicells)
+- [`api.hotkeys`](#apihotkeys)
+- [`api.splash`](#apisplash)
+- [`api.logos`](#apilogos)
+- [`api.toolbar`](#apitoolbar)
 - [`api.markers`](#apimarkers)
 - [`api.tools`](#apitools)
 - [`api.scenes`](#apiscenes)
@@ -50,7 +54,7 @@ Deep-merges values into a constants path such as `background.logo`.
 | `values` | `table` | keys to merge in |
 
 ```lua
-api.merge("background.logo", { textures = { "mymod/thing" } })
+api.merge("menu.splash", { color = 0xFF6AFF, size = 24 })
 ```
 
 ### `api.overwrite(path, values)`
@@ -300,11 +304,163 @@ Registers a cell class defined in code instead of the cells folder.
 api.cells.add(api.require("Eraser"))
 ```
 
+## `api.hotkeys`
+
+| function | description |
+| --- | --- |
+| [`api.hotkeys.add`](#apihotkeysaddspec) | adds a rebindable hotkey to the hotkeys menu, ID gets the mod prefix |
+| [`api.hotkeys.pressed`](#apihotkeyspressedname-pressed) | true if the pressed key completes the hotkey's current binding |
+| [`api.hotkeys.down`](#apihotkeysdownname) | true while the hotkey's key is held |
+
+### `api.hotkeys.add(spec)`
+
+Adds a rebindable hotkey to the hotkeys menu, ID gets the mod prefix. Check it with `api.hotkeys.pressed` or `api.hotkeys.down`.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `spec` | `ModHotkey` |  |
+
+```lua
+api.hotkeys.add({
+    id = "flag",
+    key = "ctrl f",
+    title = "Place Flag",
+    description = "Places a flag under the cursor."
+})
+```
+
+### `api.hotkeys.pressed(name, pressed)`
+
+True if the pressed key completes the hotkey's current binding. False until the game has loaded.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `name` | `string` | hotkey ID without the mod prefix |
+| `pressed` | `string` | key from `game:keypressed` |
+
+**Returns** `boolean`
+
+```lua
+api.on("game:keypressed", function(pressed)
+    if api.hotkeys.pressed("flag", pressed) then print("flag") end
+end)
+```
+
+### `api.hotkeys.down(name)`
+
+True while the hotkey's key is held. False until the game has loaded.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `name` | `string` | hotkey ID without the mod prefix |
+
+**Returns** `boolean`
+
+```lua
+api.on("game:update", function()
+    if api.hotkeys.down("flag") then print("holding flag") end
+end)
+```
+
+## `api.splash`
+
+| function | description |
+| --- | --- |
+| [`api.splash.add`](#apisplashaddtext) | adds a line to the splash texts on the main menu |
+| [`api.splash.remove`](#apisplashremovetext) | removes a line from the splash texts, like a built-in one |
+
+### `api.splash.add(text)`
+
+Adds a line to the splash texts on the main menu.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `text` | `string` |  |
+
+```lua
+api.splash.add("now with mods!")
+```
+
+### `api.splash.remove(text)`
+
+Removes a line from the splash texts, like a built-in one.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `text` | `string` | the exact splash text |
+
+```lua
+api.splash.remove("now with mods!")
+```
+
+## `api.logos`
+
+| function | description |
+| --- | --- |
+| [`api.logos.add`](#apilogosaddtexture) | adds a texture to the logos scattered across the scrolling background |
+| [`api.logos.remove`](#apilogosremovetexture) | removes a texture from the scrolling background's logos, like the built-in one |
+
+### `api.logos.add(texture)`
+
+Adds a texture to the logos scattered across the scrolling background.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `texture` | `string` | texture name |
+
+```lua
+api.logos.add("mymod/logo")
+```
+
+### `api.logos.remove(texture)`
+
+Removes a texture from the scrolling background's logos, like the built-in one.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `texture` | `string` | full texture name |
+
+```lua
+api.logos.remove("cellove")
+```
+
+## `api.toolbar`
+
+| function | description |
+| --- | --- |
+| [`api.toolbar.add`](#apitoolbaraddname) | adds a cell to the default toolbar, ID gets the mod prefix |
+| [`api.toolbar.remove`](#apitoolbarremoveid) | removes a cell from the default toolbar, like a built-in one |
+
+### `api.toolbar.add(name)`
+
+Adds a cell to the default toolbar, ID gets the mod prefix.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `name` | `string` | cell name without the mod prefix |
+
+```lua
+api.toolbar.add("eraser")
+```
+
+### `api.toolbar.remove(id)`
+
+Removes a cell from the default toolbar, like a built-in one.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `id` | `string` | full cell ID |
+
+```lua
+api.toolbar.remove("cellove:wall")
+```
+
 ## `api.markers`
 
 | function | description |
 | --- | --- |
 | [`api.markers.add`](#apimarkersaddspec) | adds an editor marker button |
+| [`api.markers.remove`](#apimarkersremoveid) | removes an editor marker button, like a built-in one |
 
 ### `api.markers.add(spec)`
 
@@ -319,6 +475,18 @@ api.markers.add({
     id = "flag",
     title = "Flag"
 })
+```
+
+### `api.markers.remove(id)`
+
+Removes an editor marker button, like a built-in one.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `id` | `string` | full marker ID |
+
+```lua
+api.markers.remove("mymod:flag")
 ```
 
 ## `api.tools`
@@ -372,6 +540,7 @@ local name = api.scenes.add("gallery", api.require("Gallery"))
 | function | description |
 | --- | --- |
 | [`api.menu.add`](#apimenuaddspec) | adds a button to the main menu |
+| [`api.menu.remove`](#apimenuremoveid) | removes a button from the main menu, like a built-in one |
 
 ### `api.menu.add(spec)`
 
@@ -390,11 +559,24 @@ api.menu.add({
 })
 ```
 
+### `api.menu.remove(id)`
+
+Removes a button from the main menu, like a built-in one.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `id` | `string` | full button ID |
+
+```lua
+api.menu.remove("mymod:gallery")
+```
+
 ## `api.pause`
 
 | function | description |
 | --- | --- |
 | [`api.pause.add`](#apipauseaddlayout-spec) | adds an entry above "back" in the "editor" or "puzzle" pause menu |
+| [`api.pause.remove`](#apipauseremovelayout-id) | removes an entry from the "editor" or "puzzle" pause menu, like a built-in one |
 
 ### `api.pause.add(layout, spec)`
 
@@ -414,11 +596,25 @@ api.pause.add("editor", {
 })
 ```
 
+### `api.pause.remove(layout, id)`
+
+Removes an entry from the "editor" or "puzzle" pause menu, like a built-in one.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `layout` | `"editor"\|"puzzle"` | menu the entry is in |
+| `id` | `string` | full entry ID |
+
+```lua
+api.pause.remove("editor", "mymod:export")
+```
+
 ## `api.options`
 
 | function | description |
 | --- | --- |
 | [`api.options.add`](#apioptionsaddspec) | adds a row to the options menu |
+| [`api.options.remove`](#apioptionsremovename) | removes a row from the options menu, like a built-in one |
 
 ### `api.options.add(spec)`
 
@@ -437,6 +633,18 @@ api.options.add({
     min = 0,
     max = 10
 })
+```
+
+### `api.options.remove(name)`
+
+Removes a row from the options menu, like a built-in one. The setting itself stays.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `name` | `string` | full setting name |
+
+```lua
+api.options.remove("mymod:volume")
 ```
 
 ## Types
@@ -462,6 +670,16 @@ Tables passed to the `add` functions. A trailing `?` marks an optional field.
 | `title` | `string` | name shown in the cell library |
 | `icon` | `string` | texture shown for the category |
 | `parent?` | `string` | full ID of the category it is listed under |
+
+### `ModHotkey`
+
+| field | type | description |
+| --- | --- | --- |
+| `id` | `string` | unique within the mod, gets the mod prefix |
+| `key` | `string` | default binding, like `"x"` or `"ctrl shift x"` |
+| `title` | `string` | name shown in the hotkeys menu |
+| `description` | `string` | tooltip shown in the hotkeys menu |
+| `group?` | `string` | section of the hotkeys menu, defaults to the mod's name |
 
 ### `ModMarker`
 
