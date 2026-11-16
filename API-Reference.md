@@ -20,6 +20,7 @@ end
 - [`api.codecs`](#apicodecs)
 - [`api.categories`](#apicategories)
 - [`api.cells`](#apicells)
+- [`api.effects`](#apieffects)
 - [`api.hotkeys`](#apihotkeys)
 - [`api.splash`](#apisplash)
 - [`api.logos`](#apilogos)
@@ -302,6 +303,24 @@ Registers a cell class defined in code instead of the cells folder.
 
 ```lua
 api.cells.add(api.require("Eraser"))
+```
+
+## `api.effects`
+
+| function | description |
+| --- | --- |
+| [`api.effects.add`](#apieffectsaddeffect) | registers an effect defined in code instead of the effects folder |
+
+### `api.effects.add(effect)`
+
+Registers an effect defined in code instead of the effects folder. Its texture name gets the mod prefix.
+
+| parameter | type | description |
+| --- | --- | --- |
+| `effect` | `table` | effect built from BaseEffect |
+
+```lua
+api.effects.add(api.require("Frost"))
 ```
 
 ## `api.hotkeys`
